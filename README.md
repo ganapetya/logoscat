@@ -77,6 +77,20 @@ LogosCat supports **30 languages**, and more are added as good natural voices be
 - **Grammar games** generated from your own text, scored instantly (Norwegian, German, English, Russian, Ukrainian, Hebrew)
 - A live meter shows what each talk costs
 
+#### LogosKittens: talk to robots
+
+[LogosKittens](https://github.com/ganapetya/logoskittens) is an open-source voice client for LogosCat that takes speaking practice off the screen and into the room. It is built as a robot-oriented platform: [several robots can connect and work together](https://www.youtube.com/watch?v=mm5qdjpUDf0) on one shared scenario, here helping you learn a language.
+
+- **Two interfaces:** talk to your Mac, Linux or Windows machine through a web page, or use the bot-net interface to talk with physical robots that each take a role, such as conversation partner or teacher
+- **Your own material:** link your logoscat.com account (optional) to practise speaking about the exact texts you just translated
+- **Runs locally by default:** Docker, whisper.cpp for speech recognition, Piper for voices and a local model through Ollama, with Grok as an option
+- **Same brain, any body:** one set of messages drives both screen avatars and real robots, such as Masha, a hexapod on a Jetson
+- **Languages:** English, Ukrainian, German, Hebrew and Norwegian
+
+![LogosKittens: a robot cat with a hexapod and a wheeled robot](cat-bots.jpeg)
+
+LogosKittens on GitHub: https://github.com/ganapetya/logoskittens
+
 ### Pricing
 - **No subscription.** You buy LogosCat Coins and spend them only on what you use.
 - Coins never expire, and bigger packages come with bonus coins.
