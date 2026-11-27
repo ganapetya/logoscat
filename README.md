@@ -191,12 +191,6 @@ flowchart TB
 - **Real-time:** pages update live through Server-Sent Events, with no polling
 - **Delivery:** every service runs in Docker; releases pass through staging and automated end-to-end tests
 
-### Internal project name: Shakti
-
-Shakti — the smart and powerful goddess.
-
-![Shakti](shakti.jpg)
-
 ---
 
 ## Steps to get started
