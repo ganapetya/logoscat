@@ -185,20 +185,25 @@ Shakti — the smart and powerful goddess.
 
 ---
 
-## Get started
+## Steps to get started
 
-1. Install the browser [plugin](https://chromewebstore.google.com/detail/logos-cat/aklfcdihgeiljeiachkibmhkbbodebid) to bring texts from the web
-2. Add [books](https://portal.logoscat.com/library/) (PDF or EPUB) to your library
-3. [Set up](https://portal.logoscat.com/setup-your-languages/) your input and output languages
-4. [Start translating](https://portal.logoscat.com/how-to-translate/)
-5. [Try the Analyze feature](https://portal.logoscat.com/analyze-hard-parts/), and see [free-prompt analysis](https://portal.logoscat.com/free-prompt-analysis/)
-6. [Listen to your texts](https://portal.logoscat.com/listening/)
-7. [Generate a story with audio](https://portal.logoscat.com/generate-story-with-audio/)
-8. [Use Yesterday](https://portal.logoscat.com/yesterday/) to review recent vocabulary, and [memorize hard words](https://portal.logoscat.com/word-memorization/)
-9. Always use [Recap](https://portal.logoscat.com/recap/)
-10. [Use Words Grabber](https://portal.logoscat.com/word-grabber/) to focus on specific words
-11. Having trouble? Press **Report a problem**, or go to **Settings → Report Issue**
-12. Need to top up? Go to **Settings → Balance**
+1. [Register](https://portal.logoscat.com/) on LogosCat as a new user
+2. Log in
+3. (Option for web text readers) Install our browser [plugin](https://chromewebstore.google.com/detail/logos-cat/aklfcdihgeiljeiachkibmhkbbodebid) to copy texts from the web
+4. Add [books](https://portal.logoscat.com/library/) (PDF or EPUB) to your library
+5. [Set up](https://portal.logoscat.com/setup-your-languages/) your input and output languages
+6. [Start translating](https://portal.logoscat.com/how-to-translate/) (output in multiple languages)
+7. [Try different text analysis options](https://portal.logoscat.com/analyze-hard-parts/) for hard parts — also try the [free-prompt analysis](https://portal.logoscat.com/free-prompt-analysis/) option, a way to resolve any doubts
+8. [Listen to your texts](https://portal.logoscat.com/listening/), and memorize by audio signaling
+9. [Generate a story](https://portal.logoscat.com/generate-story-with-audio/) for your level with audio using AI
+10. [Use Yesterday](https://portal.logoscat.com/yesterday/) to review a word in previous contexts
+11. Connect to a news feed in a language you learn
+12. Use the [hard words memorizing](https://portal.logoscat.com/word-memorization/) feature to focus
+13. Always use [Recap](https://portal.logoscat.com/recap/) to significantly increase your productivity (on mobile too)
+14. Use [Words Grabber](https://portal.logoscat.com/word-grabber/), a special translation, to focus on some hard words
+15. Practice: a section where you practice talking and grammar, using material you just translated
+16. Having trouble? Go to **Settings → Report Issue**
+17. Need to top up? Go to **Settings → Balance**
 
 ---
 
