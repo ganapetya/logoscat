@@ -20,6 +20,12 @@ There are many ways to learn a language. Read [this](https://portal.logoscat.com
 
 **How to use it:** the desktop version is for daily, focused study. The mobile version is for recap on the go — even offline.
 
+<p align="center">
+  <img src="phone1.png" alt="LogosCat on a phone: the landing page" width="280">
+  &nbsp;&nbsp;
+  <img src="phone2.png" alt="LogosCat on a phone: one sentence translated into Norwegian and German, with voice playback" width="280">
+</p>
+
 Yes, it started as a hobby project. But I have never seen anything comparable for people who learn by reading real books, listening to real speech and working seriously on vocabulary.
 
 ---
@@ -30,7 +36,13 @@ Yes, it started as a hobby project. But I have never seen anything comparable fo
 - People who already speak several languages and keep adding more
 - Anyone who prefers working with their own material over a fixed course
 
-LogosCat supports **30 languages**, and more are added as good natural voices become available for them.
+LogosCat supports **30 languages** to learn, and more are added as good natural voices become available for them.
+
+### The interface in your language
+
+LogosCat currently speaks **7 interface languages**: English, Ukrainian, German, French, Italian, Spanish and Norwegian. The 🌐 button on every screen — the login page included — switches buttons, messages, help tips and emails, and LogosCat remembers your choice. On a first visit it follows your browser's language. The interface language is separate from the languages you study: you can use LogosCat in German while learning Norwegian from English texts.
+
+The guides and articles on [portal.logoscat.com](https://portal.logoscat.com/) are translated into the same 7 languages, and the portal shows them in your interface language.
 
 ---
 
@@ -72,10 +84,25 @@ LogosCat supports **30 languages**, and more are added as good natural voices be
 - Reply to the email and the AI teacher grades each answer, gives an overall grade from 0 to 100 and a mastery score per word
 
 ### Practice: speaking with AI characters
-- Talk by voice or by typing about **your own texts**, with a buddy (Peter or Mary) and a teacher (Savelij) who corrects you
-- **14 talking games** in three phases: hear it and say it, use it yourself, then free roleplay
-- **Grammar games** generated from your own text, scored instantly (Norwegian, German, English, Russian, Ukrainian, Hebrew)
-- A live meter shows what each talk costs
+
+You have read the text and translated it — but can you **say** it? Press **Practice** and the text you are working on becomes something you speak, hear and play with. Every conversation, game and drill is built from the words and the subject of one of your own work sessions (or a sample text), and the text stays one click away.
+
+- **A buddy and a Teacher.** In *Free speech* you simply talk: your buddy, Peter or Mary, opens with a subject from your text, stays in character and keeps the conversation going. The Teacher corrects you — silently in relaxed mode, or sentence by sentence in pedantic mode, where the Teacher may interrupt.
+- **14 talking games** in three steps:
+  - *Guided* — Listen, Echo Chamber, Word Order, Cue Card, Fill In and Interviewer get you hearing, repeating and answering
+  - *Apply* — Taboo, Paraphrase Challenger, Play Dumb, Ask Back, React and Overhear make you use the text's own phrases in new situations, and Review brings back what you missed
+  - *Free* — Roleplay sets a short scene with quest phrases to work in, then scores you
+- **Grammar games** built from real grammar in your sentences: choose or type the form, spot the error, order the words, work out who does what. A wrong answer explains the rule. Scored instantly (Norwegian, German, English, Russian, Ukrainian, Hebrew).
+- A live meter shows what each talk costs, and your balance is always on screen.
+
+#### Training with voices
+
+Practice is built for the ear and the mouth, not only the eyes:
+
+- **Speak** with *Hold to speak* — your speech is recognised and answered aloud — or type your answer when you can't talk
+- **Natural voices in 30 languages**, including Egyptian and Saudi Arabic; the buddy and the Teacher speak with different voices, so you always know who is talking
+- **Hear it, keep it:** highlight up to 50 words and press Listen; replay the piece free during the game, and find it with its audio in your Recap
+- Your LogosCat language settings are picked up automatically, and Practice works on desktop and on your phone
 
 #### LogosKittens: talk to robots
 
