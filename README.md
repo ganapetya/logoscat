@@ -137,86 +137,156 @@ LogosCat has a built-in, largely automatic mechanism for handling user problems:
 
 So when something goes wrong, the quickest way to get it fixed is the **Report a problem** button. It also works from **Settings → Report Issue**.
 
+How this works inside, step by step: [From a problem report to a released fix](#from-a-problem-report-to-a-released-fix).
+
 ---
 
 ## Architecture
 
-LogosCat follows a **hub-and-spoke** design. A Scala core serves the web apps and coordinates a set of focused services, each doing one job well.
+LogosCat is a **hub-and-spoke** platform. At the centre an actor-based hub, written in Scala, serves the apps. It owns users, sessions and coins and coordinates everything else. Around it, focused services each do one job: AI text work, speech, grammar, live practice and games. Every service runs in its own container, owns its own data and is deployed on its own.
 
-![LogosCat architecture](arch.png)
+The component names below describe what each part does. Each number matches its badge in the picture.
 
-An up-to-date overview of the main components:
+![LogosCat platform architecture: clients, edge gateway, Actor Hub, AI services, real-time services, data stores, external providers and operations](architecture.png)
 
-```mermaid
-flowchart TB
-  subgraph Clients
-    WS["Desktop workspace"]
-    PWA["Mobile web app (PWA)"]
-    PRUI["Practice UI"]
-    PLAY["Play: gap-fill games"]
-    EXT["Chrome extension"]
-    IOS["iOS app (prototype)"]
-  end
-
-  subgraph Platform
-    CORE["Main backend<br/>Scala, Pekko"]
-    subgraph Services["AI services (Python)"]
-      TR["Translator"]
-      AN["Analysis"]
-      SO["Sound: speech in and out"]
-      TB["Talk brain"]
-      PS["Practice"]
-      TE["Teacher"]
-      GR["Grammar"]
-    end
-    GE["Game engine<br/>Rust"]
-    DB[("PostgreSQL")]
-  end
-
-  subgraph Providers["External providers"]
-    OAI["OpenAI"]
-    GC["Google Cloud<br/>Translate, Text-to-Speech, Speech-to-Text"]
-    XAI["xAI Grok"]
-    PAY["PayPal"]
-  end
-
-  Clients --> CORE
-  CORE --> Services
-  CORE --> GE
-  CORE --> DB
-  Services --> Providers
-  CORE --> PAY
-```
+*Click the image to see it full size. Security controls are deliberately left out.*
 
 ### Components
 
-| Component | Repository | Role |
+**Clients: what learners use**
+
+| # | Component | Purpose |
 | --- | --- | --- |
-| Main backend | shakti-actors | Serves the workspace, Recap, Memorize, Library and Stories pages; coordinates all services; live page updates |
-| Translator | shakti-translator-api | Translation into several languages at once |
-| Analysis | shakti-analysis-api | Context, etymology, morphology and free-prompt analysis |
-| Sound | shakti-sound-api | Text-to-speech and speech recognition |
-| Talk brain | shakti-talk-brain | Conversation logic for speaking practice |
-| Practice | shakti-practice | Talking games and grammar games |
-| Teacher | shakti-teacher | Homework and grading |
-| Grammar | shakti-grammar | Rule-based grammar exercises from the learner's own text |
-| Shared library | shakti-shared-py | Code shared by the Python services |
-| Game engine | shakti-game-engine | Text games and puzzles |
-| Play UI | shakti-game-play-ui | The games site |
-| Admin | shakti-admin | Back office |
-| Chrome extension | shakti-chrome | Brings web content into the workspace |
-| Portal | shakti-portal-server | Guides and blog |
-| iOS app | logoscat-ios | Native client, in progress |
-| Deployment | shakti-deployment | Containers and release tooling |
+| 1 | Desktop Workspace | The main study surface: work sessions, translation into several languages at once, listening, deep analysis, Library, Recap, Memorize and Stories. Pages update live as results arrive. |
+| 2 | Pocket App | The same account on a phone, as an installable web app. A service worker keeps Recap available offline. |
+| 3 | Practice UI | The speaking front end, in React and TypeScript: *Hold to speak*, separate voices for the buddy and the Teacher, game tables, grammar games and a live cost meter. |
+| 4 | Play Site | A separate games site with gap-fill games built from the words you marked as hard. |
+| 5 | Web Clipper | A Chrome extension that sends selected text from any web page into your workspace. |
+| 6 | iOS Companion | A native SwiftUI client, in progress. |
+| 7 | LogosKittens | An open-source voice client, linked to an account as a connected app. It brings Practice to desktops and to physical robots. |
+
+**Entry point**
+
+| # | Component | Purpose |
+| --- | --- | --- |
+| 8 | Front Door | The single public entry point. It terminates HTTPS, routes each request to the service that owns it, serves the static front ends and keeps the long-lived live channels open (Server-Sent Events and WebSocket). |
+
+**The hub**
+
+| # | Component | Purpose |
+| --- | --- | --- |
+| 9 | Actor Hub | The orchestrator, in Scala on Apache Pekko. It serves pages and the API, owns users, sessions, hard words, the library and coins, and calls the other services for the learner. Work is split across actors: a session manager, a word tracker, one proxy per AI service with a shared result cache, a story studio, a news collector, a tutor scheduler, a library converter and more. Because of this, a slow AI call never blocks a page: results are pushed to the browser over Server-Sent Events, with no polling. The hub keeps an append-only log of learning events, from which projections compute memorizing advice. It meters every paid call (charge, then confirm or refund), sells coin packages through PayPal and sends every email in the learner's interface language. |
+
+**AI services** (Python, FastAPI)
+
+| # | Component | Purpose |
+| --- | --- | --- |
+| 10 | Grammar Lab | Parses the learner's own sentences with self-hosted NLP models, finds real grammar in them and turns it into exercises: choose or type the form, spot the error, order the words, work out who does what. It does this without calling a language model. |
+| 11 | Polyglot Translator | Translates one text into up to four languages in one request. It also does **Improve** (a literal and a polished translation) and **Translate back**. |
+| 12 | Text Insight | Contextual analysis, etymology, extended morphology, Word of the Day, Words Grabber and free-prompt analysis. Each kind of analysis is a versioned prompt template. |
+| 13 | Voice Studio | Text-to-speech with natural voices in 30 languages, at speeds from 0.25x to 1.0x; speech recognition; a voice catalog per language. Generated audio is cached, so the same text is voiced only once. |
+| 14 | Tutor | Builds homework from a work session, reads the answers the learner emails back, and grades them from 0 to 100 with a mastery score per word. |
+| 15 | Common Kit | A shared Python library. It gives every Python service the same error model, the same metering client and the same rules for preparing text for speech. |
+
+**Data**
+
+| # | Component | Purpose |
+| --- | --- | --- |
+| 16 | Learning Store | The main PostgreSQL database: users, work sessions, history, hard words, learning events, balances, practice records and problem reports. Schema changes are versioned migrations that stay backward compatible, so services can be deployed one at a time. |
+| 17 | Media Store | Files: generated audio, uploaded books (converted to text once) and screenshots attached to problem reports. |
+
+**Real-time and games**
+
+| # | Component | Purpose |
+| --- | --- | --- |
+| 18 | Practice Arena | The service behind Practice: buddies and a Teacher, 14 talking games, grammar games and roleplay, all generated from one of the learner's own sessions. It streams over WebSocket and bridges to LogosKittens robots. |
+| 19 | Dialogue Engine | Streaming voice conversation: it decodes live audio from the browser, recognises speech, works out a reply and answers aloud. |
+| 20 | Puzzle Engine | The gap-fill game engine, in Rust. Each game session is a state machine with scoring, kept in the engine's own database. |
+| 21 | Game Store | PostgreSQL database for game sessions and passages, owned by the Puzzle Engine. |
+
+Practice and the games never keep a wallet of their own. They charge coins, fetch the learner's texts and hard words, and file problem reports through the Actor Hub, so one account and one balance work everywhere.
+
+**Content and back office**
+
+| # | Component | Purpose |
+| --- | --- | --- |
+| 22 | Guide Portal | A CMS for the guides and the blog, in the same 7 interface languages as the app. |
+| 23 | Portal Store | The portal's own MySQL database. |
+| 24 | Back Office | The owner's admin tool: users, balances, coin packages, the free tier, prices and usage statistics. |
+| 25 | Visit Stats | Self-hosted, cookie-free page analytics: which features people use, without tracking them across the web. |
+
+**Operations**
+
+| # | Component | Purpose |
+| --- | --- | --- |
+| 26 | Watchtower | Metrics, logs and dashboards. Alerts go to the owner's chat: a service down, a disk filling up, a burst of errors, a backup that is too old. |
+| 27 | Backups | Nightly database and audio backups, a copy kept offsite and regular restore drills. |
+| 28 | Maestro | The release orchestrator that turns problem reports into tested, released fixes. See [the next section](#from-a-problem-report-to-a-released-fix). |
+| 29 | Shipyard | Containers and release tooling. Images are tagged by commit, and a release manifest pins every repository. Each service deploys on its own, with a health and version check and automatic rollback. |
+
+**External providers**
+
+| Provider | Used for |
+| --- | --- |
+| OpenAI | Language models: polished translation, analysis, stories, dialogue, practice games, grading |
+| Google Cloud | Translate, Text-to-Speech, Speech-to-Text |
+| xAI Grok | The short news feed |
+| PayPal | Buying coin packages |
+| Email | Homework out, answers back in |
+
+### From a problem report to a released fix
+
+This is how the **Report a problem** button works inside. AI agents do the work, and the owner decides twice: which fixes to make, and when they ship. In a typical run, a report reaches production in about 30 minutes.
+
+![From a problem report to a released fix: production, the private operations environment with Maestro, the fixer agent and staging, and source control with the gate and release pipelines](complaint-to-fix.png)
+
+**The steps**
+
+1. **Report.** A learner presses *Report a problem* on any screen: the workspace, Recap, Practice, the games or a phone. They type what went wrong. A screenshot of the screen is attached automatically, with sensitive fields masked, and they can add up to 3 images of their own.
+2. **Store.** The hub's Report Inbox keeps the report raw and append-only. The learner sees its status change from *triaged* to *in progress* to *released*.
+3. **Pull.** Every 15 minutes Maestro collects new reports and their images, and later pushes status changes back.
+4. **Triage and approve.** For each report an AI run reads a snapshot of the code. It returns the kind of problem, a summary, the files likely involved, a proposed fix, the test that would prove it, and the size, risk and confidence. Duplicates join one cluster. The owner gets a morning digest, plus an alert when 3 learners hit the same problem within an hour. On the Approval Desk the owner can edit a proposed solution and tick reports to form a batch.
+5. **Fix.** The fixer agent claims the batch in its sandbox and works test-first. For each report it writes a unit test and a browser test that fail on today's code, then the fix that makes them pass. The verifier checks red-then-green and runs all unit tests.
+6. **Publish.** The batch goes to review branches, never to main.
+7. **Gate.** The gate pipeline deploys the batch to staging, a copy of production with seeded test accounts that is reset before every run. There the browser tests run on desktop and phone profiles, in all 7 interface languages. The batch passes only if its new tests fail on main, pass on the batch, and the full regression suite stays green. Failures that main already has are reported separately, so a batch fails only on what it broke.
+8. **Retry.** A failed gate goes back to the fixer by itself, at most twice, and then to the owner.
+9. **Decide.** The owner sees the result with before and after screenshots and chooses *Release*, *Hold* or *Not OK*. *Not OK* sends the batch back to the fixer with the reason.
+10. **Release.** The release pipeline takes a backup, then deploys only the services that changed, one at a time, at exactly the commits staging tested. It checks health and version and runs a smoke test on production. If anything fails it rolls back by itself. On success it merges the batch into main.
+11. **Close.** The report is marked *released*, with a release note.
+
+**Components of the pipeline**
+
+| Component | Purpose |
+| --- | --- |
+| Report a problem | The dialog on every screen that captures the description, a screenshot, attached images and the page context. |
+| Report Inbox | Raw, append-only storage of reports inside the Actor Hub; the single source of their status. |
+| AI triage | Turns a free-text complaint into a structured, checked diagnosis with a proposed fix and the test that proves it. |
+| Code snapshot | A read-only copy of all repositories, refreshed before each triage, so triage can read code but never change it. |
+| Workflow & audit | The state machine for reports, clusters, batches and releases. Every step is written to an audit log. |
+| Approval Desk & chat bot | Where the owner reviews, edits, approves, releases or rejects, and receives digests and alerts. |
+| Gate coordinator | Starts the gate and release pipelines one batch at a time, collects their results and handles timeouts and retries. |
+| Pulse Prober | Checks production from outside every minute and reports outages, recoveries with their downtime, and certificates close to expiry. |
+| Fixer agent | The AI agent that writes the tests and the fix for each report in a batch, inside a sandbox. |
+| Verifier | Lets a batch through only when its new tests went from red to green and all unit tests pass. |
+| Batch publisher | Pushes one review branch per repository the batch touched. |
+| Stage gate | Proves the fix on staging: the new tests fail on main, pass on the batch, and nothing else regresses. |
+| Staging stack | Every service as in production, with seeded test accounts, reset before every run. Outgoing mail is captured, never sent. |
+| Test Drive | The browser test suite (Playwright) with desktop and phone profiles, all interface languages, and before and after screenshots. |
+| Gate pipeline | CI job that builds a batch from its branches and runs the stage gate. The owner's own changes pass through the same gate. |
+| Release pipeline | CI job that ships tested commits to production one service at a time, with a smoke test and automatic rollback. |
+| Nightly main check | Runs the whole suite on main every night and tells the owner when main turns red or green again. |
+| Hotfix lane | For urgent fixes: straight to production, still with the smoke test and rollback. |
+| Git repositories | A protected main branch, review branches per batch, and the release manifest. |
 
 ### Technologies
 
-- **Backend:** Scala on Pekko; Python microservices on FastAPI; a Rust game engine
-- **Frontend:** web workspace and installable mobile web app; React and TypeScript for Practice; a Chrome extension; SwiftUI for iOS
-- **Data:** PostgreSQL
-- **AI and speech:** OpenAI, Google Translate, Google Cloud Text-to-Speech and Speech-to-Text, xAI Grok; self-hosted Stanza for grammar
-- **Real-time:** pages update live through Server-Sent Events, with no polling
-- **Delivery:** every service runs in Docker; releases pass through staging and automated end-to-end tests
+- **Backend:** Scala on Apache Pekko actors; Python services on FastAPI; a Rust game engine
+- **Frontend:** a web workspace and an installable mobile web app; React and TypeScript for Practice; TypeScript and Vite for the games; a Chrome extension; SwiftUI for iOS
+- **Data:** PostgreSQL, plus MySQL for the portal; an append-only learning-event log with projections
+- **AI and speech:** OpenAI, Google Translate, Google Cloud Text-to-Speech and Speech-to-Text, xAI Grok; self-hosted NLP models for grammar
+- **Real-time:** pages update live through Server-Sent Events, with no polling; speech and practice stream over WebSocket
+- **Delivery:** every service in its own container, images tagged by commit, per-service deploys with automatic rollback, staging gate with Playwright browser tests, AI coding agents for triage and fixes
+- **Observability:** metrics, central logs, dashboards and alerts; external uptime probing; nightly backups with restore drills
 
 ---
 
