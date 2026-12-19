@@ -6,6 +6,8 @@
 
 **Website:** [www.logoscat.com](https://www.logoscat.com) · **Guides and blog:** [portal.logoscat.com](https://portal.logoscat.com/)
 
+**Video:** [Short Video Introduction](https://www.youtube.com/watch?v=SMQvktv4L4w)
+
 ---
 
 ## What is LogosCat?
